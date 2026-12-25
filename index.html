@@ -69,7 +69,8 @@ h2{top:398px;font-size:52px;font-weight:400}
 .call .ring{fill:rgba(244,241,218,.4);stroke:var(--cream);stroke-width:2.5}
 .call .dot{fill:var(--olive)}
 .call .pt{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center}
-.pill{position:absolute;left:22px;transform:translateY(-50%) translateY(14px);background:var(--deep);color:var(--cream);font-size:24px;padding:14px 28px;border-radius:50px;white-space:nowrap;opacity:0;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.pill{position:absolute;left:22px;transform:translateY(-50%) translateY(14px);display:flex;align-items:center;gap:12px;background:rgba(248,246,239,.94);color:#47522c;font-size:21px;letter-spacing:.5px;padding:13px 26px 13px 22px;border-radius:50px;white-space:nowrap;opacity:0;box-shadow:0 6px 20px rgba(40,32,15,.2)}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:#93a263}
 .show .pt{opacity:1;transform:none;transition:.45s ease .15s}
 .show line{stroke-dashoffset:0;transition:stroke-dashoffset .8s ease .4s}
 .show .pill{opacity:1;transform:translateY(-50%);transition:.5s ease .85s}
