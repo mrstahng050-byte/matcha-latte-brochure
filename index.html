@@ -21,16 +21,16 @@ html,body{height:100%;overflow:hidden;background:#cbc4b8;color:var(--ink);font-f
 .tl{left:72px;top:44px}.tr{right:72px;top:48px;width:380px;display:flex;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:12px;font-size:14px}
 .bl{left:72px;bottom:44px}.br{right:72px;bottom:44px;text-align:right}
 .view{position:absolute;left:340px;top:112px;width:1240px;height:830px;perspective:2800px}
-.tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.25s cubic-bezier(.6,.05,.25,1)}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.37,0,.63,1)}
 .book{position:absolute;inset:0;transform-style:preserve-3d}
 .closed .tilt{transform:scale(.97)}
-.shadow{position:absolute;top:8px;height:822px;left:4px;width:1232px;background:rgba(48,38,22,.38);filter:blur(9px);transform:translate(-14px,15px);box-shadow:-26px 34px 50px rgba(48,38,22,.28);transition:all 1.25s cubic-bezier(.6,.05,.25,1)}
-.front-closed .shadow{left:624px;width:612px}
-.back-closed .shadow{left:4px;width:612px}
-.stack{position:absolute;top:3px;height:828px;width:620px;background:repeating-linear-gradient(90deg,#f1ede2 0 2px,#c7bea9 2px 3px);transform:translateZ(-6px);transition:opacity .5s .5s}
-.stack.l{left:-6px}.stack.r{left:626px}
-.front-closed .stack.l,.back-closed .stack.r{opacity:0;transition:opacity .2s}
-.leaf{position:absolute;left:620px;top:0;width:620px;height:830px;transform-origin:0 50%;transform-style:preserve-3d;transition:transform 1.25s cubic-bezier(.6,.05,.25,1)}
+.shadow{position:absolute;top:8px;height:822px;width:616px;background:rgba(48,38,22,.38);filter:blur(9px);transform:translate(-14px,15px);box-shadow:-26px 34px 50px rgba(48,38,22,.28);transition:opacity .5s ease}
+.shadow.l{left:4px}.shadow.r{left:620px}
+.shadow.off{opacity:0}
+.stack{position:absolute;top:3px;height:828px;width:8px;background:repeating-linear-gradient(90deg,#f1ede2 0 2px,#c7bea9 2px 3px);transform:translateZ(-6px);transition:opacity .3s}
+.stack.l{left:-6px}.stack.r{left:1238px}
+.stack.off{opacity:0}
+.leaf{position:absolute;left:620px;top:0;width:620px;height:830px;transform-origin:0 50%;transform-style:preserve-3d}
 .face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--grain),var(--paper);background-blend-mode:soft-light}
 .face.front{border-radius:0 4px 4px 0}
 .face.back{transform:rotateY(180deg);border-radius:4px 0 0 4px}
@@ -38,8 +38,17 @@ html,body{height:100%;overflow:hidden;background:#cbc4b8;color:var(--ink);font-f
 .front::after{left:0;background:linear-gradient(90deg,rgba(40,30,10,.24),rgba(40,30,10,.05) 30%,transparent)}
 .back::after{right:0;background:linear-gradient(270deg,rgba(40,30,10,.24),rgba(40,30,10,.05) 30%,transparent)}
 .shade{position:absolute;inset:0;background:#2c2408;opacity:0;pointer-events:none;z-index:5}
-.turning .shade{animation:shade 1.25s ease-in-out}
-@keyframes shade{50%{opacity:.22}}
+/* the sheet in the air: narrow strips hinged one after another, so it bends like paper */
+.flex{position:absolute;left:620px;top:0;height:830px;transform-style:preserve-3d;pointer-events:none}
+.strip{position:absolute;top:0;width:31px;height:830px;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.side{position:absolute;left:0;top:0;width:32px;height:830px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.side.b{transform:rotateY(180deg)}
+.side::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(45,35,10,var(--a,0)),rgba(45,35,10,var(--b,0)))}
+.page{position:absolute;top:0;width:620px;height:830px}
+.page>.face{transform:none;backface-visibility:visible;-webkit-backface-visibility:visible}
+.cast{position:absolute;top:0;height:830px;width:0;opacity:0;transform:translateZ(9px);pointer-events:none}
+.cast.r{left:620px;background:linear-gradient(90deg,rgba(45,32,10,.34),rgba(45,32,10,.16) 70%,transparent)}
+.cast.l{right:620px;background:linear-gradient(270deg,rgba(45,32,10,.34),rgba(45,32,10,.16) 70%,transparent)}
 .abs{position:absolute;left:0;right:0;text-align:center}
 .corner{position:absolute;font-size:14px;letter-spacing:4px;line-height:1.9}
 /* cover */
@@ -103,7 +112,7 @@ nav button:disabled{opacity:.25;cursor:default}
   <div class="tag bl">SLOW DOWN.<br>SIP.<br>ENJOY.</div>
   <div class="tag br">KHOON<br>TEAM NO. 2</div>
   <div class="view"><div class="tilt" id="tilt"><div class="book" id="book">
-    <div class="shadow"></div><div class="stack l"></div><div class="stack r"></div>
+    <div class="shadow l off"></div><div class="shadow r"></div><div class="stack l off"></div><div class="stack r"></div>
   </div></div></div>
   <div id="hint">‹ CLICK TO OPEN</div>
   <nav><button id="prev" aria-label="Previous page">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Next page">›</button></nav>
@@ -162,20 +171,91 @@ for (let k = 0; k <= 6; k++) {
 const over = document.querySelector(".shadows").cloneNode(true); over.classList.add("over"); document.body.appendChild(over);
 const dots = document.getElementById("dots"), stage = document.getElementById("stage"), tilt = document.getElementById("tilt");
 for (let i = 0; i < 8; i++) dots.appendChild(document.createElement("i"));
-let state = 0, timer;
-function render(prevState) {
+// page turn
+let state = 0, last = 0, running = false, DUR = 1300;
+const N = 20, W = 620 / N, BEND = 64, sheets = new Set();
+const ease = p => (1 - Math.cos(Math.PI * p)) / 2;
+const div = (cls, parent) => { const d = document.createElement("div"); d.className = cls; if (parent) parent.appendChild(d); return d; };
+const castL = div("cast l", book), castR = div("cast r", book), view = document.querySelector(".view");
+document.querySelectorAll(".leaf img").forEach(im => im.decoding = "sync");
+// put every page where it belongs; pages that are in the air stay hidden until they land
+function settle() {
+  const lifted = k => [...sheets].some(a => k >= a.from && k <= a.to);
+  const lying = left => leaves.some((l, k) => (k < state) === left && !lifted(k));
+  for (const [side, left] of [["l", true], ["r", false]])
+    document.querySelectorAll(`.shadow.${side}, .stack.${side}`).forEach(el => el.classList.toggle("off", !lying(left)));
+  leaves.forEach((l, k) => {
+    l.style.visibility = lifted(k) ? "hidden" : "";
+    l.style.transform = `translateZ(${k < state ? k + 1 : 7 - k}px) rotateY(${k < state ? -180 : 0}deg)`;
+  });
+}
+// one sheet in the air: front of page `from`, back of page `to` (a long jump is still a single turn)
+function lift(from, to, forward) {
+  const el = div("flex"), strips = [], faces = [leaves[from].children[0], leaves[to].children[1]];
+  let parent = el;
+  for (let i = 0; i < N; i++) {
+    const strip = div("strip", parent);
+    strip.style.left = i ? W + "px" : "0";
+    for (const [cls, face, x] of [["f", faces[0], i * W], ["b", faces[1], 620 - (i + 1) * W - 1]]) {
+      const page = div("page", div("side " + cls, strip));
+      page.style.left = -x + "px";
+      page.appendChild(face.cloneNode(true));
+    }
+    strips.push(strip); parent = strip;
+  }
+  const sheet = { el, strips, from, to, p: forward ? 0 : 1, curl: (forward ? 1 : -1) * BEND };
+  draw(sheet); book.appendChild(el);
+  return sheet;
+}
+const land = a => { a.el.remove(); sheets.delete(a); };
+// the free edge trails behind the spine, most of all half way through
+function draw(a) {
+  const e = ease(a.p), s = Math.sin(Math.PI * e), step = a.curl * s / (N - 1);
+  a.el.style.transform = `translateZ(${10 + (7 - a.from) * (1 - e) + a.to * e}px)`;
+  a.strips.forEach((strip, i) => {
+    const angle = 180 * e + a.curl * s * (.5 - i / (N - 1));
+    strip.style.transform = `rotateY(${i ? step : -angle}deg)`;
+    const dark = d => (Math.max(0, Math.sin(d * Math.PI / 180)) * (angle < 90 ? .3 : .22)).toFixed(3);
+    const from = dark(angle + step / 2), to = dark(angle - step / 2), [f, b] = strip.children;
+    f.style.setProperty("--a", from); f.style.setProperty("--b", to);
+    b.style.setProperty("--a", to); b.style.setProperty("--b", from);
+  });
+  return [e, s];
+}
+function tick(now) {
+  const dt = Math.min(now - last, 64); last = now;
+  const shadow = { l: [0, 0], r: [0, 0] };
+  let landed = false;
+  for (const a of sheets) {
+    const goal = a.from < state ? 1 : 0;
+    a.p = goal ? Math.min(1, a.p + dt / DUR) : Math.max(0, a.p - dt / DUR);
+    a.curl += ((goal ? 1 : -1) * BEND - a.curl) * Math.min(1, dt / 140);
+    const [e, s] = draw(a), where = e < .5 ? "r" : "l";
+    if (s > shadow[where][0]) shadow[where] = [s, Math.abs(Math.cos(Math.PI * e)) * 620 + 90];
+    if (a.p === goal) { land(a); landed = true; }
+  }
+  if (landed) settle();
+  for (const [el, [o, w]] of [[castL, shadow.l], [castR, shadow.r]]) { el.style.opacity = o; el.style.width = Math.min(w, 620) + "px"; }
+  if (sheets.size) requestAnimationFrame(tick); else { running = false; arrive(); }
+}
+function arrive() { if (state >= 1 && state <= 6) leaves[state].firstElementChild.classList.add("show"); }
+function render(prev) {
   const front = state === 0, back = state === 7;
   stage.classList.toggle("front-closed", front); stage.classList.toggle("back-closed", back); stage.classList.toggle("closed", front || back);
   tilt.style.translate = front ? "-310px" : back ? "310px" : "0px";
-  tilt.style.transition = "transform 1.25s cubic-bezier(.6,.05,.25,1), translate 1.25s cubic-bezier(.6,.05,.25,1)";
-  leaves.forEach((l, k) => {
-    const turned = k < state;
-    l.style.transform = `translateZ(${turned ? k + 1 : 7 - k}px) rotateY(${turned ? -180 : 0}deg)`;
-    l.querySelector(".front").classList.remove("show");
-    if (prevState !== undefined && k >= Math.min(prevState, state) && k < Math.max(prevState, state)) { l.classList.remove("turning"); void l.offsetWidth; l.classList.add("turning"); }
-  });
-  clearTimeout(timer);
-  if (state >= 1 && state <= 6) timer = setTimeout(() => leaves[state].querySelector(".front").classList.add("show"), prevState === undefined ? 0 : 950);
+  tilt.style.transition = "transform 1.3s cubic-bezier(.37,0,.63,1), translate 1.3s cubic-bezier(.37,0,.63,1)";
+  if (prev !== undefined) {
+    const from = Math.min(prev, state), to = Math.max(prev, state) - 1;
+    if (![...sheets].some(a => a.from === from && a.to === to)) {   // turning straight back reuses the sheet
+      for (const a of sheets) if (a.from <= to && from <= a.to) land(a);
+      while (sheets.size > 1) land(sheets.values().next().value);
+      sheets.add(lift(from, to, state > prev));
+    }
+  }
+  settle();
+  leaves.forEach(l => l.firstElementChild.classList.remove("show"));
+  if (!sheets.size) arrive();
+  else if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
   [...dots.children].forEach((d, i) => d.classList.toggle("on", i === state));
   document.getElementById("hint").style.opacity = front ? 1 : 0;
   document.getElementById("prev").disabled = front; document.getElementById("next").disabled = back;
@@ -185,7 +265,9 @@ function go(n) { n = Math.max(0, Math.min(7, n)); if (n === state) return; const
 stage.addEventListener("click", e => {
   if (e.target.closest("#prev")) return go(state - 1);
   if (e.target.closest("#next")) return go(state + 1);
-  go(e.target.closest(".face.back") && state < 7 ? state - 1 : state + 1);   // left page turns back
+  const v = view.getBoundingClientRect();   // the left page turns back
+  const left = state > 0 && state < 7 && e.clientX > v.left && e.clientX < v.left + v.width / 2 && e.clientY > v.top && e.clientY < v.bottom;
+  go(left ? state - 1 : state + 1);
 });
 addEventListener("keydown", e => {
   if (["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(e.key)) { e.preventDefault(); go(state + 1); }
